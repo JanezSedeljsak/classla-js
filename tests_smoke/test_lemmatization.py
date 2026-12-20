@@ -7,8 +7,7 @@ producing wrong lemmas that older ones got right:
     (e.g. "novozaposleen"), seen when the word is tagged Agp instead of App
   * UI  ->  "Ui" when tagged as a proper noun (Np)
 
-Known regressions are marked xfail(strict=True): CI stays green while they are
-broken, and fails as soon as one is fixed so the marker can be removed.
+These tests assert the correct lemmas, so they fail while the regressions exist.
 
 Models are taken from CLASSLA_RESOURCES_DIR (default ~/classla_resources) and
 downloaded there on first run.
@@ -21,8 +20,6 @@ import pytest
 import classla
 from classla.resources.common import DEFAULT_MODEL_DIR
 
-KNOWN_REGRESSION = pytest.mark.xfail(strict=True, reason="lemmatisation regression reported from Trendi corpus")
-
 # (sentence, token, expected lemma). Each case is lemmatised in its own sentence,
 # because the tag (and therefore the lemma) depends on context.
 CASES = [
@@ -31,19 +28,14 @@ CASES = [
     pytest.param("Drugouvrščena ekipa je bila zadovoljna.", "Drugouvrščena", "drugouvrščen", id="drugouvrscena"),
     pytest.param("Zmagovalec je čestital petouvrščenemu.", "petouvrščenemu", "petouvrščen", id="petouvrscenemu"),
     pytest.param("Dobil je petouvrščen projekt.", "petouvrščen", "petouvrščen", id="petouvrscen"),
-    pytest.param("Petouvrščeni tekmovalci so jezni.", "Petouvrščeni", "petouvrščen", id="petouvrsceni",
-                 marks=KNOWN_REGRESSION),
+    pytest.param("Petouvrščeni tekmovalci so jezni.", "Petouvrščeni", "petouvrščen", id="petouvrsceni"),
     pytest.param("Novozaposlen delavec je dobil projekt.", "Novozaposlen", "novozaposlen", id="novozaposlen"),
-    pytest.param("Novozaposleni delavci so prišli.", "Novozaposleni", "novozaposlen", id="novozaposleni",
-                 marks=KNOWN_REGRESSION),
-    pytest.param("Prišla je novozaposlena učiteljica.", "novozaposlena", "novozaposlen", id="novozaposlena",
-                 marks=KNOWN_REGRESSION),
-    pytest.param("Število novozaposlenih raste.", "novozaposlenih", "novozaposlen", id="novozaposlenih",
-                 marks=KNOWN_REGRESSION),
+    pytest.param("Novozaposleni delavci so prišli.", "Novozaposleni", "novozaposlen", id="novozaposleni"),
+    pytest.param("Prišla je novozaposlena učiteljica.", "novozaposlena", "novozaposlen", id="novozaposlena"),
+    pytest.param("Število novozaposlenih raste.", "novozaposlenih", "novozaposlen", id="novozaposlenih"),
     pytest.param("UI je prihodnost.", "UI", "UI", id="UI-common-noun"),
     pytest.param("Zato se o UI veliko govori.", "UI", "UI", id="UI-mid-sentence"),
-    pytest.param("UI bo spremenila delo.", "UI", "UI", id="UI-proper-noun",
-                 marks=KNOWN_REGRESSION),
+    pytest.param("UI bo spremenila delo.", "UI", "UI", id="UI-proper-noun"),
 ]
 
 
