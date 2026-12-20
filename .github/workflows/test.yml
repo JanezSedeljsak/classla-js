@@ -58,7 +58,9 @@ jobs:
           print("Tokenization OK:", tokens)
           PY
 
-      - name: Smoke test lemmatization
+      - name: Lemmatization regression tests
+        working-directory: tests_classla
         run: |
           python -m pip install pytest
-          pytest -v -rxX tests_smoke
+          python -c "import classla; classla.download('sl', dir='classla_test/models')"
+          pytest -v test_lemmatizer.py -k test_lemma_regressions

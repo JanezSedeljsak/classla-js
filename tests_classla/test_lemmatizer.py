@@ -2,6 +2,8 @@
 Basic testing of lemmatization
 """
 
+import pytest
+
 import classla
 import classla.models.lemmatizer as trainer
 
@@ -39,6 +41,40 @@ def test_full_lemmatizer():
     nlp = classla.Pipeline(**{'processors': 'tokenize,pos,lemma', 'dir': TEST_MODELS_DIR, 'lang': 'sl'})
     doc = nlp(SL_DOC)
     assert SL_DOC_LEMMATIZER_MODEL_GOLD == '\n\n'.join([sent.tokens_string() for sent in doc.sentences])
+
+
+# Regressions reported from the Trendi corpus: newer releases produce "-een" lemmas
+# (e.g. "novozaposleen") for words tagged Agp, and "Ui" for UI tagged as a proper noun.
+# Each case is lemmatised in its own sentence, because the tag depends on context.
+SL_LEMMA_REGRESSION_CASES = [
+    pytest.param("Drugouvrščen tekmovalec je čestital zmagovalcu.", "Drugouvrščen", "drugouvrščen", id="drugouvrscen"),
+    pytest.param("Drugouvrščeni Slovenec je bil zadovoljen.", "Drugouvrščeni", "drugouvrščen", id="drugouvrsceni"),
+    pytest.param("Drugouvrščena ekipa je bila zadovoljna.", "Drugouvrščena", "drugouvrščen", id="drugouvrscena"),
+    pytest.param("Zmagovalec je čestital petouvrščenemu.", "petouvrščenemu", "petouvrščen", id="petouvrscenemu"),
+    pytest.param("Dobil je petouvrščen projekt.", "petouvrščen", "petouvrščen", id="petouvrscen"),
+    pytest.param("Petouvrščeni tekmovalci so jezni.", "Petouvrščeni", "petouvrščen", id="petouvrsceni"),
+    pytest.param("Novozaposlen delavec je dobil projekt.", "Novozaposlen", "novozaposlen", id="novozaposlen"),
+    pytest.param("Novozaposleni delavci so prišli.", "Novozaposleni", "novozaposlen", id="novozaposleni"),
+    pytest.param("Prišla je novozaposlena učiteljica.", "novozaposlena", "novozaposlen", id="novozaposlena"),
+    pytest.param("Število novozaposlenih raste.", "novozaposlenih", "novozaposlen", id="novozaposlenih"),
+    pytest.param("UI je prihodnost.", "UI", "UI", id="UI-common-noun"),
+    pytest.param("Zato se o UI veliko govori.", "UI", "UI", id="UI-mid-sentence"),
+    pytest.param("UI bo spremenila delo.", "UI", "UI", id="UI-proper-noun"),
+]
+
+
+@pytest.fixture(scope="module")
+def sl_lemma_pipeline():
+    return classla.Pipeline(**{'processors': 'tokenize,pos,lemma', 'dir': TEST_MODELS_DIR, 'lang': 'sl'})
+
+
+@pytest.mark.parametrize("sentence, token, expected", SL_LEMMA_REGRESSION_CASES)
+def test_lemma_regressions(sl_lemma_pipeline, sentence, token, expected):
+    words = [w for s in sl_lemma_pipeline(sentence).sentences for w in s.words]
+    matches = [w for w in words if w.text == token]
+    assert matches, f"token {token!r} not found in {[w.text for w in words]}"
+    word = matches[0]
+    assert word.lemma == expected, f"{token!r} (xpos={word.xpos}) lemmatised as {word.lemma!r}, expected {expected!r}"
 
 
 def test_lemmatizer_sloleks_trainer():
