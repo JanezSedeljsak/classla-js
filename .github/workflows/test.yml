@@ -57,3 +57,8 @@ jobs:
           assert tokens == ["France", "Prešeren", "je", "bil", "rojen", "v", "Vrbi", "."], tokens
           print("Tokenization OK:", tokens)
           PY
+
+      - name: Smoke test lemmatization
+        run: |
+          python -m pip install pytest
+          pytest -v -rxX tests_smoke
