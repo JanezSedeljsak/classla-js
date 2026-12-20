@@ -3,7 +3,6 @@ Basic testing of lemmatization
 """
 
 import pytest
-
 import classla
 import classla.models.lemmatizer as trainer
 
